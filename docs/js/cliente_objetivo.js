@@ -183,7 +183,8 @@ async function desenharLeque(obj) {
 
   const x = l.leque.map(p => dataDoMes(p.mes));
   const y = q => l.leque.map(p => p[q] * 100);
-  const ultimo = l.twr[l.twr.length - 1];
+  const medida = l.twr.length >= 2 ? l.twr : [];
+  const ultimo = medida[medida.length - 1];
   const hoje = ultimo ? Math.min(Math.max(mesesDesde(ultimo.data), 0), l.meses_total) : 0;
   const faixa = l.leque[hoje];
   const dentro = !ultimo || (ultimo.valor >= faixa.p10 && ultimo.valor <= faixa.p90);
@@ -204,7 +205,7 @@ async function desenharLeque(obj) {
     </div>
     <div class="small text-secondary mb-2">
       ${ultimo ? `Desde ${dataBr(l.congelado_em)}: <b class="text-body">${pct(ultimo.valor)}</b> · previsto para agora entre ${pct(faixa.p10)} e ${pct(faixa.p90)}
-      <span class="badge rounded-pill border ${dentro ? 'text-success border-success' : 'text-warning-emphasis border-warning'} fw-semibold ms-1">${dentro ? 'dentro do previsto' : (ultimo.valor < faixa.p10 ? 'abaixo' : 'acima') + ' do previsto'}</span>` : ''}
+      <span class="badge rounded-pill border ${dentro ? 'text-success border-success' : 'text-warning-emphasis border-warning'} fw-semibold ms-1">${dentro ? 'dentro do previsto' : (ultimo.valor < faixa.p10 ? 'abaixo' : 'acima') + ' do previsto'}</span>` : 'Primeira medição no próximo fechamento mensal.'}
     </div>
     <div id="periodo-leque" class="d-flex gap-2 mb-2"></div>
     <div id="grafico-leque" style="height: 260px;"></div>
@@ -220,7 +221,7 @@ async function desenharLeque(obj) {
     linha('centro', 'p50', { line: { color: '#0057FF', width: 1.5, dash: 'dash' }, hovertemplate: 'Centro: %{y:.1f}%<extra></extra>', hoverinfo: undefined }),
     {
       type: 'scatter', mode: 'lines', name: 'sua carteira',
-      x: l.twr.map(p => p.data), y: l.twr.map(p => p.valor * 100),
+      x: medida.map(p => p.data), y: medida.map(p => p.valor * 100),
       line: { color: '#101828', width: 2.5 },
       hovertemplate: '%{x|%d/%m/%Y}: %{y:.1f}%<extra></extra>',
     },
@@ -235,7 +236,7 @@ async function desenharLeque(obj) {
     const fimData = ultimo && ultimo.data > x[fimMes] ? ultimo.data : x[fimMes];
     const visiveis = [
       ...l.leque.slice(0, fimMes + 1).flatMap(p => [p.p10, p.p90]),
-      ...l.twr.filter(p => p.data <= fimData).map(p => p.valor),
+      ...medida.filter(p => p.data <= fimData).map(p => p.valor),
     ].map(v => v * 100);
     const baixo = Math.min(...visiveis), alto = Math.max(...visiveis), folga = (alto - baixo) * 0.06 || 1;
     return Plotly.react(grafico, tracos, {
@@ -249,7 +250,7 @@ async function desenharLeque(obj) {
   };
 
   const opcoes = [];
-  if (l.twr.length >= 2 && hoje > 0) opcoes.push(['Até hoje', hoje]);
+  if (ultimo && hoje > 0) opcoes.push(['Até hoje', hoje]);
   for (const [nome, meses] of [['+1 ano', 12], ['+2 anos', 24]]) {
     const fimMes = Math.min(hoje + meses, l.meses_total);
     if (!opcoes.length || fimMes > opcoes[opcoes.length - 1][1]) opcoes.push([nome, fimMes]);
