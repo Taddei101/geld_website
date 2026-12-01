@@ -2848,3 +2848,16 @@ section,
   color: color-mix(in srgb, var(--default-color), transparent 60%);
   font-size: 14px;
 }
+
+.team .member .selos {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.team .member .selos img {
+  width: 64px;
+  height: 64px;
+  border-radius: 8px;
+}
