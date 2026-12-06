@@ -144,6 +144,7 @@ function arredondarPara100(valores) {
 }
 
 function preencher(funcao) {
+  limparMetodo();
   const valores = arredondarPara100(ativos.map(funcao));
   document.querySelectorAll('.rebal-input-alvo').forEach((el, i) => {
     el.value = valores[i].toLocaleString('pt-BR', { maximumFractionDigits: 2 });
@@ -188,6 +189,7 @@ function montarAlvo(dados) {
     preencher(() => 100 / ativos.length);
   }
   atualizarSoma();
+  limparMetodo();
   mostrar('rebal-passo-alvo');
   mostrar('rebal-passo-opcoes');
   mostrar('rebal-passo-resultado', false);
@@ -271,6 +273,40 @@ async function calcular() {
   }
 }
 
+const NOMES_METODO = { paridade_risco: 'Paridade de risco', minima_variancia: 'Mínima variância' };
+const dataBR = (iso) => iso.split('-').reverse().join('/');
+
+function limparMetodo() {
+  mostrar('rebal-info-metodo', false);
+  erro('rebal-erro-metodo');
+}
+
+async function aplicarMetodo(botao) {
+  const metodo = botao.dataset.metodo;
+  limparMetodo();
+  botao.disabled = true;
+  try {
+    const resposta = await fetch(API + '/api/ferramentas/alocacao', {
+      method: 'POST',
+      headers: comAcesso({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ metodo, tickers: ativos.map((a) => a.ticker) }),
+    });
+    if (resposta.status === 401) return acessoNegado();
+    const dados = await resposta.json();
+    if (!resposta.ok) return erro('rebal-erro-metodo', dados.erro);
+    preencher((a) => (dados.pesos[a.ticker] || 0) * 100);
+    let texto = `${NOMES_METODO[metodo]}: calculado com preços semanais de ${dataBR(dados.inicio)} a ${dataBR(dados.fim)}.`;
+    if (dados.sem_historico.length) texto += ` Sem histórico suficiente, ficaram com 0%: ${dados.sem_historico.join(', ')}.`;
+    texto += ' O passado não garante o comportamento futuro.';
+    $('rebal-info-metodo').textContent = texto;
+    mostrar('rebal-info-metodo');
+  } catch (e) {
+    erro('rebal-erro-metodo', 'Não foi possível falar com o servidor. Tente de novo em instantes.');
+  } finally {
+    botao.disabled = false;
+  }
+}
+
 $('rebal-form-cadastro').addEventListener('submit', cadastrar);
 liberarFerramenta(Boolean(tokenAcesso()));
 $('rebal-arquivo').addEventListener('change', enviarArquivo);
@@ -280,6 +316,7 @@ $('rebal-atual').addEventListener('click', () => {
   preencher((a) => (total ? (a.valor / total) * 100 : 0));
 });
 $('rebal-calcular').addEventListener('click', calcular);
+document.querySelectorAll('.rebal-metodo').forEach((b) => b.addEventListener('click', () => aplicarMetodo(b)));
 
 // ---- carteira digitada ---------------------------------------------
 

@@ -194,7 +194,13 @@
                 <div class="d-flex flex-wrap gap-2 mb-3">
                   <button type="button" class="btn btn-outline-secondary btn-sm" id="rebal-1n">Dividir igualmente (1/N)</button>
                   <button type="button" class="btn btn-outline-secondary btn-sm" id="rebal-atual">Manter % atual</button>
+                  <button type="button" class="btn btn-outline-secondary btn-sm rebal-metodo" data-metodo="paridade_risco"
+                    title="Cada ativo contribui com a mesma parcela do risco da carteira">Paridade de risco</button>
+                  <button type="button" class="btn btn-outline-secondary btn-sm rebal-metodo" data-metodo="minima_variancia"
+                    title="A combinação que menos oscilou no período; tende a concentrar nos ativos mais estáveis">Mínima variância</button>
                 </div>
+                <p id="rebal-info-metodo" class="small text-muted mb-2 d-none"></p>
+                <p id="rebal-erro-metodo" class="text-danger small mb-2 d-none"></p>
                 <div class="table-responsive">
                   <table class="table table-sm align-middle rebal-tabela">
                     <thead>
