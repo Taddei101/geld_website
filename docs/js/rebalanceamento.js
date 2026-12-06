@@ -12,6 +12,7 @@ let tokenEmMemoria = null;
 
 let ativos = [];
 let cotacoes = null;
+let avisosExtrato = { direitos: [], abas_ignoradas: [] };
 
 const $ = (id) => document.getElementById(id);
 const brl = (v) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -205,7 +206,11 @@ async function enviarArquivo() {
     const dados = await resposta.json();
     if (!resposta.ok) return erro('rebal-erro-arquivo', dados.erro);
     if (!dados.ativos.length) return erro('rebal-erro-arquivo', 'Não encontramos ações, FIIs ou ETFs neste arquivo.');
-    montarAlvo(dados);
+    avisosExtrato = { direitos: dados.direitos, abas_ignoradas: dados.abas_ignoradas };
+    $('rebal-corpo-manual').replaceChildren();
+    dados.ativos.forEach((a) => adicionarLinhaManual(a.ticker, String(a.quantidade).replace('.', ',')));
+    await abrirAba('manual');
+    usarManual();
   } catch (e) {
     erro('rebal-erro-arquivo', 'Não foi possível falar com o servidor. Tente de novo em instantes.');
   }
@@ -342,7 +347,7 @@ function ativosDaCarteira(quantidades) {
 }
 
 function usarCarteira(ativosNovos) {
-  montarAlvo({ ativos: ativosNovos, direitos: [], abas_ignoradas: [] });
+  montarAlvo({ ativos: ativosNovos, ...avisosExtrato });
   $('rebal-passo-alvo').scrollIntoView({ behavior: 'smooth' });
 }
 
