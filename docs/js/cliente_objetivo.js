@@ -177,13 +177,12 @@ async function desenharLeque(obj) {
   const taxa = v => v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%';
   const dataBr = iso => iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4);
   const [ano, mes] = l.congelado_em.split('-').map(Number);
-  const dia = Math.min(Number(l.congelado_em.slice(8, 10)), 28);
-  const dataDoMes = t => { const d = new Date(ano, mes - 1 + t, dia); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(dia).padStart(2, '0'); };
+  const dataDoMes = t => { const d = new Date(ano, mes - 1 + t, 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-01'; };
   const mesesDesde = iso => (Number(iso.slice(0, 4)) - ano) * 12 + Number(iso.slice(5, 7)) - mes;
 
   const x = l.leque.map(p => dataDoMes(p.mes));
   const y = q => l.leque.map(p => p[q] * 100);
-  const medida = l.twr.length >= 2 ? l.twr : [];
+  const medida = (l.twr.length >= 2 ? l.twr : []).map(p => ({ ...p, data: p.data.slice(0, 8) + '01' }));
   const ultimo = medida[medida.length - 1];
   const hoje = ultimo ? Math.min(Math.max(mesesDesde(ultimo.data), 0), l.meses_total) : 0;
   const faixa = l.leque[hoje];
@@ -200,11 +199,11 @@ async function desenharLeque(obj) {
 
   caixa.innerHTML = `
     <div class="d-flex flex-wrap align-items-baseline gap-2 mb-1">
-      <span class="fw-semibold">Rentabilidade dentro do previsto</span>
+      <span class="fw-semibold">Rentabilidade × previsto</span>
       <span data-bs-toggle="tooltip" data-bs-html="true" data-bs-title="${explica}" tabindex="0" style="cursor: help;"><i class="bi bi-info-circle"></i></span>
     </div>
     <div class="small text-secondary mb-2">
-      ${ultimo ? `Desde ${dataBr(l.congelado_em)}: <b class="text-body">${pct(ultimo.valor)}</b> · previsto para agora entre ${pct(faixa.p10)} e ${pct(faixa.p90)}
+      ${ultimo ? `Desde ${dataBr(x[0])}: <b class="text-body">${pct(ultimo.valor)}</b> · previsto para agora entre ${pct(faixa.p10)} e ${pct(faixa.p90)}
       <span class="badge rounded-pill border ${dentro ? 'text-success border-success' : 'text-warning-emphasis border-warning'} fw-semibold ms-1">${dentro ? 'dentro do previsto' : (ultimo.valor < faixa.p10 ? 'abaixo' : 'acima') + ' do previsto'}</span>` : 'Primeira medição no próximo fechamento mensal.'}
     </div>
     <div id="periodo-leque" class="d-flex gap-2 mb-2"></div>
@@ -220,18 +219,15 @@ async function desenharLeque(obj) {
     linha('metade dos cenários', 'p75', { fill: 'tonexty', fillcolor: 'rgba(0, 87, 255, 0.18)' }),
     linha('centro', 'p50', { line: { color: '#0057FF', width: 1.5, dash: 'dash' }, hovertemplate: 'Centro: %{y:.1f}%<extra></extra>', hoverinfo: undefined }),
     {
-      type: 'scatter', mode: 'lines', name: 'sua carteira',
+      type: 'scatter', mode: 'markers', name: 'sua carteira',
       x: medida.map(p => p.data), y: medida.map(p => p.valor * 100),
-      line: { color: '#101828', width: 2.5 },
+      marker: { size: 7, color: '#101828' },
       hovertemplate: '%{x|%d/%m/%Y}: %{y:.1f}%<extra></extra>',
     },
   ];
-  if (ultimo) tracos.push({
-    type: 'scatter', mode: 'markers', x: [ultimo.data], y: [ultimo.valor * 100],
-    marker: { size: 7, color: '#101828' }, hoverinfo: 'skip',
-  });
 
   const grafico = document.getElementById('grafico-leque');
+  const folgaX = fimData => (Date.parse(fimData) - Date.parse(x[0])) * 0.02;
   const desenhar = fimMes => {
     const fimData = ultimo && ultimo.data > x[fimMes] ? ultimo.data : x[fimMes];
     const visiveis = [
@@ -243,14 +239,13 @@ async function desenharLeque(obj) {
       separators: ',.',
       dragmode: false,
       margin: { t: 5, r: 10, l: 10, b: 30 },
-      xaxis: { type: 'date', tickformat: '%m/%y', range: [x[0], new Date(Date.parse(fimData) + (Date.parse(fimData) - Date.parse(x[0])) * 0.02)], automargin: true, fixedrange: true },
+      xaxis: { type: 'date', tickformat: '%m/%y', range: [new Date(Date.parse(x[0]) - folgaX(fimData)), new Date(Date.parse(fimData) + folgaX(fimData))], automargin: true, fixedrange: true },
       yaxis: { ticksuffix: '%', tickformat: '.0f', range: [baixo - folga, alto + folga], zeroline: true, zerolinecolor: '#D0D5DD', automargin: true, fixedrange: true },
       showlegend: false,
     }, { responsive: true, displayModeBar: false, doubleClick: false });
   };
 
   const opcoes = [];
-  if (ultimo && hoje > 0) opcoes.push(['Até hoje', hoje]);
   for (const [nome, meses] of [['+1 ano', 12], ['+2 anos', 24]]) {
     const fimMes = Math.min(hoje + meses, l.meses_total);
     if (!opcoes.length || fimMes > opcoes[opcoes.length - 1][1]) opcoes.push([nome, fimMes]);
