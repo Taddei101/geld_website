@@ -219,8 +219,9 @@ async function desenharLeque(obj) {
     linha('metade dos cenários', 'p75', { fill: 'tonexty', fillcolor: 'rgba(0, 87, 255, 0.18)' }),
     linha('centro', 'p50', { line: { color: '#0057FF', width: 1.5, dash: 'dash' }, hovertemplate: 'Centro: %{y:.1f}%<extra></extra>', hoverinfo: undefined }),
     {
-      type: 'scatter', mode: 'markers', name: 'sua carteira',
+      type: 'scatter', mode: 'lines+markers', name: 'sua carteira',
       x: medida.map(p => p.data), y: medida.map(p => p.valor * 100),
+      line: { color: '#101828', width: 2 },
       marker: { size: 7, color: '#101828' },
       hovertemplate: '%{x|%d/%m/%Y}: %{y:.1f}%<extra></extra>',
     },
@@ -239,7 +240,7 @@ async function desenharLeque(obj) {
       separators: ',.',
       dragmode: false,
       margin: { t: 5, r: 10, l: 10, b: 30 },
-      xaxis: { type: 'date', tickformat: '%m/%y', range: [new Date(Date.parse(x[0]) - folgaX(fimData)), new Date(Date.parse(fimData) + folgaX(fimData))], automargin: true, fixedrange: true },
+      xaxis: { type: 'date', tickformat: '%m/%y', tick0: x[0], dtick: 'M' + Math.max(1, Math.ceil(fimMes / 6)), range: [new Date(Date.parse(x[0]) - folgaX(fimData)), new Date(Date.parse(fimData) + folgaX(fimData))], automargin: true, fixedrange: true },
       yaxis: { ticksuffix: '%', tickformat: '.0f', range: [baixo - folga, alto + folga], zeroline: true, zerolinecolor: '#D0D5DD', automargin: true, fixedrange: true },
       showlegend: false,
     }, { responsive: true, displayModeBar: false, doubleClick: false });
