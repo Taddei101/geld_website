@@ -177,6 +177,21 @@
             </button>
           </div>
         </div>
+        <div id="liquidez" class="row justify-content-center mt-5 d-none">
+          <div class="col-lg-8">
+            <div class="text-center mb-2">
+              <div class="fw-semibold">Em quanto tempo seu dinheiro fica disponível
+                <span data-bs-toggle="tooltip" data-bs-title="Prazo para o dinheiro cair na conta depois do pedido de resgate, somando todos os seus investimentos. Na previdência, o resgate antecipado pode ter multas e tarifas." tabindex="0" style="cursor: help;"><i class="bi bi-info-circle"></i></span>
+              </div>
+              <div id="liquidez-mes" class="small text-secondary"></div>
+            </div>
+            <div id="grafico-liquidez" style="height: 300px;"></div>
+            <table class="table table-sm small mt-3 mb-0">
+              <thead><tr><th>Prazo</th><th class="text-end">Valor</th><th class="text-end">%</th><th class="text-end">Acumulado</th></tr></thead>
+              <tbody id="liquidez-tabela"></tbody>
+            </table>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -230,9 +245,10 @@
   <script src="https://cdn.plot.ly/plotly-basic-2.35.2.min.js"></script>
   <script src="js/cliente_graficos.js?v=20261117c"></script>
   <script src="js/cliente_resumo.js?v=20261111"></script>
-  <script src="js/cliente_secoes.js?v=20261125"></script>
-  <script src="js/cliente_objetivo.js?v=20261125b"></script>
+  <script src="js/cliente_secoes.js?v=20261208"></script>
+  <script src="js/cliente_objetivo.js?v=20261208"></script>
   <script src="js/cliente_alocacao.js?v=20261125b"></script>
+  <script src="js/cliente_liquidez.js?v=20261208"></script>
   <script>
   const API = location.hostname.endsWith('geldfp.com.br')
   ? 'https://geld.pythonanywhere.com'
@@ -358,6 +374,7 @@
        document.getElementById('saudacao').textContent = 'Olá, ' + dados.nome.trim().split(' ')[0];
       await carregarObjetivos();
       carregarGraficos();
+      carregarLiquidez();
       carregarResumo();
     } catch (e) {
       document.getElementById('saudacao').textContent = 'Não foi possível conectar. Tente mais tarde.';
