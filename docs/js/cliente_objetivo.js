@@ -1,4 +1,5 @@
 let lequesCarregados = null;
+const VERDE_META = '#146c43';
 
 function carregarLeques() {
   if (!lequesCarregados) {
@@ -8,6 +9,14 @@ function carregarLeques() {
       .catch(() => ({}));
   }
   return lequesCarregados;
+}
+
+function prazoRestante(iso) {
+  if (!iso) return '';
+  const hoje = new Date();
+  const meses = (Number(iso.slice(0, 4)) - hoje.getFullYear()) * 12 + (Number(iso.slice(5, 7)) - 1 - hoje.getMonth());
+  const texto = meses <= 0 ? 'prazo atingido' : meses === 1 ? 'falta 1 mês' : `faltam ${meses} meses`;
+  return ` <span class="small fw-normal text-secondary">· ${texto}</span>`;
 }
 
 function mostrarObjetivo(obj) {
@@ -36,7 +45,7 @@ function mostrarObjetivo(obj) {
   quadro.innerHTML = `
     <div class="card h-100">
       <div class="card-body">
-        <h5 class="mb-3">${obj.nome}</h5>
+        <h5 class="mb-3">${obj.nome}${prazoRestante(obj.data_alvo)}</h5>
         <div class="row g-3">${itens.join('')}</div>
         <div id="periodo-objetivo" class="d-flex gap-2 mt-3"></div>
         <div id="grafico-objetivo" class="mt-2" style="height: 220px;"></div>
@@ -69,13 +78,18 @@ function desenharGraficoObjetivo(obj) {
       marker: { color: '#0057FF' },
       hovertemplate: '%{x}: R$ %{y:,.2f}<extra></extra>',
     };
+    const meta = obj.tipo === 'geral' && obj.valor_alvo ? obj.valor_alvo : null;
+    const topo = Math.max(meta || 0, ...pontos.map(p => p.valor)) * 1.15;
     return Plotly.react(caixa, [barras], {
       separators: ',.',
       dragmode: false,
       bargap: 0.3,
       margin: { t: 5, r: 10, l: 10, b: 30 },
       xaxis: { type: 'category', range: [-0.5 - folga, meses.length - 0.5 + folga], tickvals: marcas, ticktext: marcas, tickangle: 0, automargin: true, fixedrange: true },
-      yaxis: { tickprefix: 'R$ ', tickformat: ',.0f', automargin: true, fixedrange: true },
+      yaxis: { tickprefix: 'R$ ', tickformat: ',.0f', automargin: true, fixedrange: true, ...(meta && { range: [0, topo] }) },
+      shapes: meta ? [{ type: 'line', xref: 'paper', x0: 0, x1: 1, y0: meta, y1: meta, line: { color: VERDE_META, width: 2, dash: 'dash' } }] : [],
+      annotations: meta ? [{ xref: 'paper', x: 1, y: meta, xanchor: 'right', yanchor: 'bottom', showarrow: false,
+        text: 'Meta corrigida ' + brl(meta), font: { size: 11, color: VERDE_META } }] : [],
       showlegend: false,
     }, { responsive: true, displayModeBar: false, doubleClick: false });
   };
