@@ -199,11 +199,9 @@ async function desenharLeque(obj) {
   const medida = (l.twr.length >= 2 ? l.twr : []).map(p => ({ ...p, data: p.data.slice(0, 8) + '01' }));
   const ultimo = medida[medida.length - 1];
   const hoje = ultimo ? Math.min(Math.max(mesesDesde(ultimo.data), 0), l.meses_total) : 0;
-  const faixa = l.leque[hoje];
-  const dentro = !ultimo || (ultimo.valor >= faixa.p10 && ultimo.valor <= faixa.p90);
   const fim = l.leque[l.leque.length - 1];
   const nominal = ((1 + l.ipca_anual / 100) * (1 + l.taxa_real_anual / 100) - 1) * 100;
-  const explica = `<p class='text-start mb-2'>Calculado em ${dataBr(l.congelado_em)} e fixo até o prazo ou o tipo do objetivo mudarem.</p>`
+  const explica = `<p class='text-start mb-2'>Calculado em ${dataBr(l.congelado_em)}. Se o prazo mudar, o leque só se estende até a nova data; inflação e ponto de partida não mudam.</p>`
     + `<p class='text-start mb-2'><b>Inflação:</b> IPCA dos 12 meses anteriores, ${taxa(l.ipca_anual)} a.a. (Banco Central).</p>`
     + `<p class='text-start mb-2'><b>Juro real:</b> ${taxa(l.taxa_real_anual)} a.a. Centro do leque: ${taxa(nominal)} a.a.</p>`
     + (l.sigma_inicial === l.sigma_final
@@ -217,12 +215,11 @@ async function desenharLeque(obj) {
       <span data-bs-toggle="tooltip" data-bs-html="true" data-bs-title="${explica}" tabindex="0" style="cursor: help;"><i class="bi bi-info-circle"></i></span>
     </div>
     <div class="small text-secondary mb-2">
-      ${ultimo ? `Desde ${dataBr(x[0])}: <b class="text-body">${pct(ultimo.valor)}</b> · previsto para agora entre ${pct(faixa.p10)} e ${pct(faixa.p90)}
-      <span class="badge rounded-pill border ${dentro ? 'text-success border-success' : 'text-warning-emphasis border-warning'} fw-semibold ms-1">${dentro ? 'dentro do previsto' : (ultimo.valor < faixa.p10 ? 'abaixo' : 'acima') + ' do previsto'}</span>` : 'Primeira medição no próximo fechamento mensal.'}
+      ${ultimo ? `Rentabilidade desde ${dataBr(x[0])}: <b class="text-body">${pct(ultimo.valor)}</b>` : 'Primeira medição no próximo fechamento mensal.'}
     </div>
     <div id="periodo-leque" class="d-flex gap-2 mb-2"></div>
     <div id="grafico-leque" style="height: 260px;"></div>
-    <div class="small text-secondary mt-2">No prazo: centro ${pct(fim.p50, 0)} · em 9 de cada 10 cenários, acima de ${pct(fim.p10, 0)}.${dentro ? '' : ' Converse com seu gestor.'}</div>`;
+    <div class="small text-secondary mt-2">No prazo: centro ${pct(fim.p50, 0)} · em 9 de cada 10 cenários, acima de ${pct(fim.p10, 0)}.</div>`;
   caixa.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => new bootstrap.Tooltip(el));
 
   const linha = (nome, q, extra) => ({ type: 'scatter', mode: 'lines', x, y: y(q), name: nome, hoverinfo: 'skip', line: { width: 0 }, ...extra });
