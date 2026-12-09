@@ -128,26 +128,14 @@ async function carregarGraficos() {
   const fmt = x => Math.abs(x).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const comparar = (v, nome, b) => {
     let k = v.datas.length - 1;
-    while (k > 0 && (b.retorno[k] == null || v.carteira[k] == null)) k--;
+    while (k > 0 && b.retorno[k] == null) k--;
     if (k === 0) return '';
     const meses = anoMes(v.datas[k]) - anoMes(v.datas[0]);
-    const carteira = fator(v.carteira[k]);
-    const indice = fator(b.retorno[k]);
     const anual = meses >= 12;
-    const prazo = anual ? 'a.a.' : 'no período';
-    let texto, acima;
-    if (nome === 'CDI') {
-      acima = carteira >= indice;
-      if (indice === 1) return '';
-      const razao = Math.round((carteira - 1) / (indice - 1) * 100);
-      texto = (razao < 0 ? '−' : '') + Math.abs(razao) + '% do CDI';
-    } else {
-      const excesso = (carteira / indice) ** (anual ? 12 / meses : 1) - 1;
-      acima = excesso >= 0;
-      texto = `${nome} ${acima ? '+' : '−'} ${fmt(excesso * 100)}% ${prazo}`;
-    }
+    const indice = fator(b.retorno[k]) ** (anual ? 12 / meses : 1) - 1;
+    const texto = `${nome} ${indice >= 0 ? '+' : '−'}${fmt(indice * 100)}% ${anual ? 'a.a.' : 'no período'}`;
     const titulo = `De ${v.meses[0]} a ${v.meses[k]}`;
-    return `<span class="d-inline-block rounded-pill border bg-light small fw-semibold px-3 py-1" title="${titulo}" style="color: ${acima ? VERDE : '#b42318'};">${texto}</span>`;
+    return `<span class="d-inline-block rounded-pill border bg-light small fw-semibold px-3 py-1" title="${titulo}" style="color: ${cor(nome)};">${texto}</span>`;
   };
 
   const taxaInterna = (fluxos, meses) => {
