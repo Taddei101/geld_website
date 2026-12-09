@@ -309,7 +309,23 @@ async function aplicarMetodo(botao) {
 
 $('rebal-form-cadastro').addEventListener('submit', cadastrar);
 liberarFerramenta(Boolean(tokenAcesso()));
-$('rebal-arquivo').addEventListener('change', enviarArquivo);
+$('rebal-arquivo').addEventListener('change', () => {
+  const arquivo = $('rebal-arquivo').files[0];
+  $('rebal-upload-nome').textContent = arquivo ? arquivo.name : 'Escolher arquivo .xlsx';
+  enviarArquivo();
+});
+['dragenter', 'dragover'].forEach((ev) => $('rebal-upload').addEventListener(ev, (e) => {
+  e.preventDefault();
+  $('rebal-upload').classList.add('arrastando');
+}));
+['dragleave', 'drop'].forEach((ev) => $('rebal-upload').addEventListener(ev, () => $('rebal-upload').classList.remove('arrastando')));
+$('rebal-upload').addEventListener('drop', (e) => {
+  e.preventDefault();
+  if (!e.dataTransfer.files.length) return;
+  $('rebal-arquivo').files = e.dataTransfer.files;
+  $('rebal-arquivo').dispatchEvent(new Event('change'));
+});
+document.querySelectorAll('.rebal-info').forEach((el) => new bootstrap.Popover(el));
 $('rebal-1n').addEventListener('click', () => preencher(() => 100 / ativos.length));
 $('rebal-atual').addEventListener('click', () => {
   const total = ativos.reduce((s, a) => s + a.valor, 0);

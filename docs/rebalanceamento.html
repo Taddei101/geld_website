@@ -42,6 +42,14 @@
     .rebal .rebal-manual-qtd { max-width: 7rem; margin-left: auto; }
     .rebal .rebal-armadilha { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
     .rebal h4 { font-family: 'Poppins', sans-serif; margin-bottom: 1rem; }
+    .rebal .rebal-upload { display: flex; flex-direction: column; align-items: center; gap: .25rem; padding: 1.5rem 1rem; border: 2px dashed var(--accent-color, #0d6efd); border-radius: .5rem; background: rgba(13,110,253,.04); cursor: pointer; text-align: center; }
+    .rebal .rebal-upload:hover, .rebal .rebal-upload.arrastando { background: rgba(13,110,253,.10); }
+    .rebal .rebal-upload > .bi { font-size: 2rem; color: var(--accent-color, #0d6efd); }
+    .rebal .rebal-upload-titulo { font-weight: 600; }
+    .rebal .rebal-upload:focus-within { outline: 2px solid var(--accent-color, #0d6efd); outline-offset: 2px; }
+    .rebal .rebal-metodo-grupo { display: inline-flex; align-items: center; gap: .15rem; }
+    .rebal .rebal-info { border: 0; background: none; padding: 0 .2rem; color: #6c757d; line-height: 1; }
+    .rebal .rebal-info:hover, .rebal .rebal-info:focus { color: var(--accent-color, #0d6efd); }
   </style>
   <link href="css/main.css" rel="stylesheet">
   <link href="css/geld.css" rel="stylesheet">
@@ -160,7 +168,12 @@
                   <p class="mb-2">Na <a href="https://www.investidor.b3.com.br" target="_blank" rel="noopener">Área do Investidor da B3</a>:
                     <strong>Minha carteira → Visão geral da carteira → Posição</strong>, e exporte em Excel.</p>
                   <p class="small text-muted mb-3">Consideramos ações, FIIs e ETFs. Renda fixa e Tesouro ficam de fora desta análise.</p>
-                  <input type="file" class="form-control" id="rebal-arquivo" accept=".xlsx">
+                  <label class="rebal-upload" id="rebal-upload" for="rebal-arquivo">
+                    <i class="bi bi-file-earmark-arrow-up"></i>
+                    <span class="rebal-upload-titulo" id="rebal-upload-nome">Escolher arquivo .xlsx</span>
+                    <span class="small text-muted">ou arraste o arquivo para cá</span>
+                    <input type="file" class="visually-hidden" id="rebal-arquivo" accept=".xlsx">
+                  </label>
                   <p class="small text-muted mt-2 mb-0"><i class="bi bi-shield-lock"></i>
                     Seu arquivo é lido e descartado na hora — nada é gravado nos nossos servidores.
                     As porcentagens que você definir ficam salvas só neste navegador.</p>
@@ -192,12 +205,14 @@
                 <h4>2. Defina a distribuição desejada</h4>
                 <div id="rebal-avisos-posicao" class="small text-muted mb-2"></div>
                 <div class="d-flex flex-wrap gap-2 mb-3">
-                  <button type="button" class="btn btn-outline-secondary btn-sm" id="rebal-1n">Dividir igualmente (1/N)</button>
-                  <button type="button" class="btn btn-outline-secondary btn-sm" id="rebal-atual">Manter % atual</button>
-                  <button type="button" class="btn btn-outline-secondary btn-sm rebal-metodo" data-metodo="paridade_risco"
-                    title="Cada ativo contribui com a mesma parcela do risco da carteira">Paridade de risco</button>
-                  <button type="button" class="btn btn-outline-secondary btn-sm rebal-metodo" data-metodo="minima_variancia"
-                    title="A combinação que menos oscilou no período; tende a concentrar nos ativos mais estáveis">Mínima variância</button>
+                  <span class="rebal-metodo-grupo"><button type="button" class="btn btn-outline-secondary btn-sm" id="rebal-1n">Dividir igualmente (1/N)</button>
+                    <button type="button" class="rebal-info" aria-label="Sobre este método" data-bs-toggle="popover" data-bs-trigger="hover focus" data-bs-placement="top" data-bs-content="Mesmo peso para cada ativo. Não usa histórico de preços."><i class="bi bi-info-circle"></i></button></span>
+                  <span class="rebal-metodo-grupo"><button type="button" class="btn btn-outline-secondary btn-sm" id="rebal-atual">Manter % atual</button>
+                    <button type="button" class="rebal-info" aria-label="Sobre este método" data-bs-toggle="popover" data-bs-trigger="hover focus" data-bs-placement="top" data-bs-content="Mantém a distribuição de hoje. Útil para só distribuir o aporte."><i class="bi bi-info-circle"></i></button></span>
+                  <span class="rebal-metodo-grupo"><button type="button" class="btn btn-outline-secondary btn-sm rebal-metodo" data-metodo="paridade_risco">Paridade de risco</button>
+                    <button type="button" class="rebal-info" aria-label="Sobre este método" data-bs-toggle="popover" data-bs-trigger="hover focus" data-bs-placement="top" data-bs-content="Usa 2 anos de cotações semanais, ajustadas por proventos. Cada ativo contribui com a mesma parcela do risco da carteira: quem oscila mais recebe menos."><i class="bi bi-info-circle"></i></button></span>
+                  <span class="rebal-metodo-grupo"><button type="button" class="btn btn-outline-secondary btn-sm rebal-metodo" data-metodo="minima_variancia">Mínima variância</button>
+                    <button type="button" class="rebal-info" aria-label="Sobre este método" data-bs-toggle="popover" data-bs-trigger="hover focus" data-bs-placement="top" data-bs-content="Usa 2 anos de cotações semanais, ajustadas por proventos. Busca a combinação que menos oscilou no período; tende a concentrar em poucos ativos mais estáveis."><i class="bi bi-info-circle"></i></button></span>
                 </div>
                 <p id="rebal-info-metodo" class="small text-muted mb-2 d-none"></p>
                 <p id="rebal-erro-metodo" class="text-danger small mb-2 d-none"></p>
