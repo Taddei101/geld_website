@@ -57,7 +57,7 @@ async function carregarGraficos() {
       meses: dados.meses.slice(s),
       carteira: doInicio(dados.retorno_carteira, s),
       atual: dados.pontos.slice(s).map(p => p.valor),
-      investido: s === 0 ? dados.investido : dados.investido.slice(s).map(x => valorInicial + x - dados.investido[s]),
+      investido: dados.investido.slice(s),
       benchmarks,
       doComeco: s === 0,
     };
